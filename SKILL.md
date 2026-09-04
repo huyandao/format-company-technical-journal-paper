@@ -13,6 +13,21 @@ Use the `documents` skill for every DOCX operation. Read its complete `SKILL.md`
 
 The company specification overrides generic document design presets. Do not open a template picker: the user-provided journal rules are the visual authority.
 
+## Environment gate
+
+Before running any bundled script, prefer the configured Codex workspace Python and run:
+
+```bash
+python scripts/check_environment.py
+python scripts/check_environment.py --require-render
+```
+
+Require Python 3.10 or newer. If the current interpreter is incompatible, look for a compatible configured or already-installed interpreter and rerun the check. If none exists, stop and report the required version; do not install or replace Python without explicit user approval.
+
+If packages are missing, first try the configured workspace runtime. Otherwise report the missing packages and request approval before installation. After approval, create a task-local virtual environment outside the Skill directory and install from `requirements.txt`, or `requirements-render.txt` when standalone render dependencies are needed. Never install globally or modify the user's system Python. Rerun the environment check after installation.
+
+`soffice` and `pdftoppm` are external render tools and cannot be installed by pip. If `--require-render` reports either missing, use the bundled document runtime when available; otherwise report the missing tool and request approval before any system package installation.
+
 ## Load the references
 
 - Read [references/format-spec.md](references/format-spec.md) before mapping or formatting.
@@ -23,10 +38,11 @@ The company specification overrides generic document design presets. Do not open
 
 ### 1. Preserve and inspect
 
-1. Copy the source manuscript to a task-local working directory; never overwrite the source.
-2. Run `scripts/inspect_manuscript.py SOURCE.docx --out inventory.json`.
-3. Inspect the inventory and the source render. Identify front matter, body start, heading levels, captions, figures, tables, equations, references, author-information tables, and existing section breaks.
-4. Check for missing title/author/affiliation/abstract/keywords fields. Use visible placeholders or an author-query list; never invent personal or experimental information.
+1. Run `scripts/check_environment.py --require-render` and resolve failures according to the environment gate.
+2. Copy the source manuscript to a task-local working directory; never overwrite the source.
+3. Run `scripts/inspect_manuscript.py SOURCE.docx --out inventory.json`.
+4. Inspect the inventory and the source render. Identify front matter, body start, heading levels, captions, figures, tables, equations, references, author-information tables, and existing section breaks.
+5. Check for missing title/author/affiliation/abstract/keywords fields. Use visible placeholders or an author-query list; never invent personal or experimental information.
 
 ### 2. Create an explicit role map
 
