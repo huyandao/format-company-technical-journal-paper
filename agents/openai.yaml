@@ -1,0 +1,4 @@
+interface:
+  display_name: "公司技术学报论文排版"
+  short_description: "按公司《技术学报》规范排版并逐页验收论文 DOCX"
+  default_prompt: "Use $format-company-technical-journal-paper to format this manuscript as a company Technical Journal submission and verify every rendered page."
