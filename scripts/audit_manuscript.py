@@ -15,6 +15,7 @@ from journal_common import EMU_PER_MM, FONT_LATIN, load_mapping, paragraph_indic
 
 
 def near(actual, expected, tolerance=0.8) -> bool:
+    # Word 将尺寸量化为整数 twip，回读到毫米后用容差比较，缺值仍视为不符。
     return actual is not None and abs(actual - expected) <= tolerance
 
 
@@ -50,6 +51,8 @@ def font_values(paragraph):
 
 
 def audit_role_fonts(doc, mapping, findings):
+    # 检查显式映射段落的字号和英文角色的西文字体。继承的样式、中文字体、
+    # 粗斜体及未映射的默认正文仍需另行核对。
     expected = {
         "title_zh": 22, "authors_zh": 10.5, "affiliations_zh": 7.5,
         "abstract_zh": 9, "keywords_zh": 10.5, "title_en": 14,
@@ -68,8 +71,7 @@ def audit_role_fonts(doc, mapping, findings):
             values = font_values(doc.paragraphs[index])
             for value in values:
                 if value["size"] is None or abs(value["size"] - expected[role]) > 0.15:
-                    # Combined label/content roles may legitimately have two prescribed sizes only
-                    # when the specification says so. Here both label and content share size.
+                    # 现行规范中，摘要或关键词的标签与内容在同一段内使用相同字号。
                     add(findings, "error", "font-size", f"Unexpected size in {role}",
                         paragraph=index, actual=value["size"], expected=expected[role])
                 if role.endswith("_en") and value["ascii"] != FONT_LATIN:
@@ -110,6 +112,7 @@ def main() -> int:
             if not near(actual, expected):
                 add(findings, "error", "page-geometry", f"Section {i} {field} mismatch",
                     actual=actual, expected=expected)
+    # 此项只验证单栏和双栏同时存在。分节位置、顺序和跨栏排布须查看页面。
     columns = [section_columns(section) for section in doc.sections]
     if 1 not in columns or 2 not in columns:
         add(findings, "error", "columns", "Document must contain one-column front matter and two-column body",
@@ -138,6 +141,7 @@ def main() -> int:
         if not mapping.get("paragraph_roles", {}).get(role):
             add(findings, "warning", "missing-role", f"No paragraph mapped for {role}")
 
+    # 图、表独立编号。按映射数组顺序读取题注中的实际编号，不使用对象的 number 字段。
     for role in ("figure_caption", "table_caption"):
         numbers = []
         pattern = r"^图\s*(\d+)" if role == "figure_caption" else r"^表\s*(\d+)"
@@ -196,6 +200,8 @@ def main() -> int:
         if fmt.first_line_indent is None or not near(fmt.first_line_indent.mm, -6, 0.15):
             add(findings, "error", "reference-hanging", "Reference hanging indent is not 6 mm", paragraph=index)
 
+    # 按整段拼接可发现拆到不同 run 的名称。范围仅限顶层段落，
+    # 还需单独复核表格、图像、页眉页脚、文档属性和文件名。
     all_text = "\n".join(p.text for p in doc.paragraphs)
     for name in mapping.get("model_names", []):
         if name in all_text:
@@ -223,6 +229,7 @@ def main() -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report["summary"], ensure_ascii=False))
+    # 退出码 0 仍可能包含警告，交付前逐项复核 findings 并检查所有渲染页。
     return 1 if report["summary"]["errors"] else 0
 
 

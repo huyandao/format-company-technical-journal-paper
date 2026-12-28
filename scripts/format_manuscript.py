@@ -22,6 +22,8 @@ from journal_common import (
 
 
 def apply_role(paragraph, role: str) -> None:
+    # 数值对应 references/format-spec.md。按本段字号折算以“行”和“字”给出的间距。
+    # 例如中文题名前空 3 行为 3 × 22 磅，正文首行缩进 2 字为 2 × 10.5 磅。
     if role == "title_zh":
         set_paragraph_format(paragraph, alignment=WD_ALIGN_PARAGRAPH.CENTER,
                              before=66, after=22, line=1.0, first_indent=0)
@@ -94,6 +96,7 @@ def apply_role(paragraph, role: str) -> None:
                              line=1.0, first_indent=0, keep_with_next=True)
         style_all_runs(paragraph, 9, FONT_SONG, bold=False)
     elif role == "equation":
+        # 这里仅居中段落。公式编号右对齐仍取决于原稿的制表位或公式布局。
         set_paragraph_format(paragraph, alignment=WD_ALIGN_PARAGRAPH.CENTER,
                              before=0, after=0, line=1.0, first_indent=0)
         style_all_runs(paragraph, 10.5, FONT_SONG, bold=False)
@@ -111,6 +114,7 @@ def apply_role(paragraph, role: str) -> None:
 
 
 def configure_styles(doc) -> None:
+    # Normal 还会影响从它继承格式的未映射段落。各角色的直接格式在后续覆盖。
     normal = doc.styles["Normal"]
     normal.font.name = FONT_LATIN
     normal.font.size = Pt(10.5)
@@ -131,6 +135,7 @@ def format_tables(doc, mapping) -> None:
     specifications = {item["table"]: item for item in mapping.get("tables", [])}
     for index, spec in specifications.items():
         table = doc.tables[index]
+        # 数据表按目标宽度重排列宽。full 只指定 160 mm，跨栏需另加单栏分节。
         max_mm = 77 if spec.get("layout", "half") == "half" else 160
         set_table_widths(table, max_mm)
         set_three_line_borders(table, bool(spec.get("three_line", True)))
@@ -142,6 +147,7 @@ def format_tables(doc, mapping) -> None:
                     set_paragraph_format(paragraph, before=0, after=0, line=1.0,
                                          first_indent=0)
                     style_all_runs(paragraph, 7.5, FONT_SONG, bold=False)
+    # 作者信息表按首行姓名、其余行个人信息处理。只调整对齐和文字，保留原列宽。
     for index in author_tables:
         table = doc.tables[index]
         table.alignment = 1
@@ -155,6 +161,7 @@ def format_tables(doc, mapping) -> None:
 
 
 def format_figures(doc, mapping) -> None:
+    # 映射指向图片所在段落，图题由 figure_caption 单独处理。
     for spec in mapping.get("figures", []):
         paragraph = doc.paragraphs[spec["paragraph"]]
         set_paragraph_format(paragraph, alignment=WD_ALIGN_PARAGRAPH.CENTER,
@@ -192,6 +199,7 @@ def main() -> int:
 
     special_indices = set(role_by_index)
     body_start = mapping["body_start"]
+    # 正文起点后，未映射的非空文本默认按正文处理。标题、题注等例外须显式标记。
     for index, paragraph in enumerate(doc.paragraphs):
         role = role_by_index.get(index)
         if role:
@@ -202,6 +210,7 @@ def main() -> int:
     format_tables(doc, mapping)
     format_figures(doc, mapping)
 
+    # 仅在清单中列出已授权的非空原名。除段落外，另处理下列四项文档属性。
     for old in mapping.get("model_names", []):
         replace_exact_text(iter_all_paragraphs(doc), old, "某车型")
         for prop in ("title", "subject", "keywords", "comments"):
@@ -209,6 +218,7 @@ def main() -> int:
             if value and old in value:
                 setattr(doc.core_properties, prop, value.replace(old, "某车型"))
 
+    # 最后再设分节，避免前置部分最后一段的预留间距被角色格式覆盖。
     insert_front_matter_section_break(doc, doc.paragraphs[body_start])
     args.output_docx.parent.mkdir(parents=True, exist_ok=True)
     doc.save(args.output_docx)

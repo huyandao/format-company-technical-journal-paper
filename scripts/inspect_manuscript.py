@@ -17,6 +17,7 @@ def length_mm(value) -> float | None:
 
 
 def font_summary(run) -> dict:
+    # 读取片段直接声明的格式。None 可能表示继承自样式，不能据此判断最终显示字体。
     rpr = run._element.rPr
     rfonts = None if rpr is None else rpr.rFonts
     return {
@@ -70,6 +71,8 @@ def section_record(index, section) -> dict:
 
 
 def candidate_roles(paragraphs) -> dict:
+    # 正则只提示可能的角色。例如“图1给出了…”也会命中图题规则。
+    # heading_numbered 需按层级拆分为 heading_1、heading_2、heading_3 后再写入映射。
     candidates = {key: [] for key in (
         "abstract_zh", "keywords_zh", "abstract_en", "keywords_en",
         "references_heading", "figure_caption", "table_caption",
@@ -97,6 +100,7 @@ def main() -> int:
     args = parser.parse_args()
 
     doc = Document(args.input_docx)
+    # 段落和表格各自从 0 编号。空段、纯图片段也占段落索引，表格内段落不占。
     paragraphs = [paragraph_record(i, p) for i, p in enumerate(doc.paragraphs)]
     tables = []
     for i, table in enumerate(doc.tables):
@@ -107,9 +111,11 @@ def main() -> int:
             "drawings": len(table._tbl.xpath(".//w:drawing")),
             "sample": [[cell.text[:160] for cell in row.cells] for row in table.rows[:4]],
         })
+    # 此处仅统计嵌入型图片等内联对象。定位浮动图时另看各段的 drawings 计数。
     shapes = [{"index": i, "width_mm": round(shape.width / 36000, 3),
                "height_mm": round(shape.height / 36000, 3)}
               for i, shape in enumerate(doc.inline_shapes)]
+    # 清单含原文、表格样本、作者及绝对路径，按原稿的保密要求处理。
     inventory = {
         "source": str(args.input_docx.resolve()),
         "paragraph_count": len(doc.paragraphs),

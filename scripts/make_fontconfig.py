@@ -11,6 +11,7 @@ from xml.sax.saxutils import escape
 
 
 def candidate_directories(extra: list[Path]) -> list[Path]:
+    # 依次收集系统字体、随运行环境提供的字体和用户通过 --font-dir 指定的目录。
     locations = [
         Path("/System/Library/Fonts"),
         Path("/System/Library/Fonts/Supplemental"),
@@ -43,6 +44,7 @@ def candidate_directories(extra: list[Path]) -> list[Path]:
 
 
 def alias_block(requested: str, fallbacks: list[str]) -> list[str]:
+    # prepend 会让渲染器优先尝试列出的候选字体，字形和换行可能与 Word 有差别。
     values = "".join(f"<string>{escape(name)}</string>" for name in fallbacks)
     return [
         '  <match target="pattern">',
@@ -65,6 +67,7 @@ def main() -> int:
     if not directories:
         parser.error("no usable font directories were found")
 
+    # 此配置只供设置了 FONTCONFIG_FILE 的渲染进程使用，不更改 DOCX 中声明的字体。
     aliases = {
         "宋体": ["Songti SC", "STSong", "Noto Serif CJK SC"],
         "SimSun": ["Songti SC", "STSong", "Noto Serif CJK SC"],

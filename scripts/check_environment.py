@@ -31,6 +31,7 @@ def python_supported(version_info=None):
 
 
 def inspect_package(spec, metadata_module):
+    # 安装包名与导入名可能不同。用 docx 检查模块可见性，用 python-docx 查询发行版本。
     if importlib.util.find_spec(spec["module"]) is None:
         return {"name": spec["distribution"], "requirement": spec["requirement"], "status": "missing", "version": None}
     try:
@@ -58,10 +59,12 @@ def build_report(require_render=False):
     if not python_supported():
         report["status"] = "error"
         return report
+    # 先报告解释器不兼容，避免旧版 Python 在导入元数据模块时提前中断。
     from importlib import metadata
     packages = list(CORE_PACKAGES) + (list(RENDER_PACKAGES) if require_render else [])
     report["packages"] = [inspect_package(item, metadata) for item in packages]
     if require_render:
+        # 渲染还依赖外部命令。这里仅确认 PATH 可定位它们，实际可用性需渲染验证。
         report["executables"] = [
             {"name": name, "status": "ok" if shutil.which(name) else "missing", "path": shutil.which(name)}
             for name in RENDER_EXECUTABLES
@@ -112,6 +115,7 @@ def main():
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         print_human(report)
+    # 区分解释器版本问题（2）和包或渲染工具问题（3），方便调用方选择处理方式。
     if report["python"]["status"] != "ok":
         return 2
     return 0 if report["status"] == "ok" else 3
