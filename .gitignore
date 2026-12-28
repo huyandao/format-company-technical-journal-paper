@@ -1,0 +1,17 @@
+# 避免把原稿、清单、映射和校样提交到公共仓库。
+/work/
+/demo/
+*.docx
+*.doc
+*.pdf
+inventory.json
+mapping.json
+audit.json
+rendered/
+qa-fonts.conf
+fontconfig-cache/
+
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
