@@ -1,40 +1,43 @@
-# Structural and visual QA checklist
+# 《技术学报》稿件交付检查清单
 
-## Structural audit
+检查对象为**最后一次修改后**的成稿。保留原稿，使用与成稿索引一致的[角色映射](mapping-schema.md)运行结构审计，再渲染并逐页目检。具体参数见[排版规范](format-spec.md)。
 
-- A4 page size and all six page-position measurements match the specification.
-- Front matter is one column; the body starts in a continuous two-column section after one blank line.
-- Required roles are present or explicitly marked for author confirmation.
-- Chinese and English runs use the required declared fonts and sizes.
-- Title is no longer than 20 Chinese characters, excluding punctuation only if the journal editor confirms that convention.
-- Heading levels, list markers, figure numbers, table numbers, and equation numbers are ordered and non-duplicated.
-- Tables remain native editable tables and use explicit widths.
-- Half-width figures/tables are no wider than 77 mm; full-width objects are no wider than 160 mm.
-- Reference entries use 6 mm hanging indents and two spaces after the bracketed number.
-- No unauthorized model identifier remains in body text, headers, footers, alt text, metadata, filenames, drawings, or embedded-object labels.
+## 一、读懂结构审计结果
 
-## Full-page visual inspection
+```bash
+python scripts/audit_manuscript.py OUTPUT.docx --mapping mapping.json --out audit.json
+```
 
-Inspect every rendered PNG at 100% zoom. Check:
+先看 `summary.errors` 和 `summary.warnings`，再按 `findings` 中的错误码、段落或表格索引定位。有 `error` 时须修复。每条 `warning` 都要复核，能修复的先处理，无法确定的记录具体位置与待确认事项。正常生成报告后，退出码 1 表示有错误，退出码 0 仍可能有警告或人工检查项。如果脚本异常退出，先排查映射和输入文件，切勿沿用旧报告。
 
-- title block balance and the exact transition from front matter to two columns;
-- about 22 Chinese characters per body line and 44 lines per full body column without forced manual line endings;
-- no missing glyphs, font substitution surprises, line collisions, clipping, or overlap;
-- no heading, caption, table header, or equation number stranded at a page/column bottom;
-- no avoidable blank area larger than two body lines;
-- stable two-column reading order and consistent gutter;
-- tables centered, editable, readable, and not wider than their section;
-- captions visibly paired with their figure/table and numbered in order;
-- figures legible in grayscale and figure labels approximately 7.5 pt;
-- formulas centered with numbers right-aligned;
-- references compact but readable, with correct hanging indents;
-- headers and footers within the requested distances and not colliding with text.
+| 检查对象 | 脚本能发现的部分问题 | 人工补查 |
+|---|---|---|
+| 页面和分栏 | 各节页面尺寸、页边距、页眉页脚距离不符，缺单栏或双栏，正文索引越界 | A4 纵向，上下 25 / 10 mm，左右各 14.5 mm，页眉页脚各距纸边 15 mm。确认英文关键词后留一行，再连续转双栏，通栏对象两侧正确切换 |
+| 前置部分 | 未映射中文题名、中英文必需角色缺失、中文标题所含汉字超过 20 个 | 各项都有实际内容或明确的作者待补标记。题名限 20 字，仅在编辑确认后才排除标点。脚本只统计指定区间内的汉字 |
+| 文字格式 | 同一段落重复映射、已映射段落的非空文字片段字号不符、英文角色的西文字体声明不符 | 对照规范核对中西文字体、粗斜体、标签、缩进、段距和行距。核查未显式映射的正文、表内文字、域和图中文字 |
+| 编号 | 已映射图题、表题中无法解析或不连续的编号 | 分别核对标题层级、列项、图、表、公式和交叉引用的顺序及重复情况，核实每个题注对应的对象 |
+| 图表 | 映射处缺图、图宽超限、原生表缺显式宽度或超宽、疑似图片表 | 单栏内不超 77 mm，通栏不超 160 mm。核对实际占宽、合并单元格、三线表、跨页表头和可编辑性 |
+| 参考文献 | 编号后的空格不符，左缩进或悬挂缩进不符 | 条目左缩进 6 mm、首行相对缩进 −6 mm，编号后两个半角空格。对照原稿逐条确认著录信息 |
 
-## Blocking failures
+## 二、逐页目检
 
-Do not deliver when any page has clipped content, overlapping objects, a broken table, an unreadable figure, a missing required block without a visible author query, an unresolved unauthorized model identifier, or an uninspected page after the latest change.
+以 100% 缩放查看**所有** `page-<N>.png`，包括未直接修改的页面。遇到分栏、图表或参考文献跨页时，连同前后页一起看。
 
-## Non-blocking author checks
+- [ ] 中英文题名、作者、单位、摘要、关键词层次清楚，前置部分与正文的衔接位置正确。
+- [ ] 双栏阅读顺序稳定，栏间距一致。完整正文栏每行约 22 个汉字、每栏约 44 行，未用手动换行强凑。
+- [ ] 无缺字、异常字体替换、行间碰撞、截断或重叠。页眉页脚位置正确，不与正文相碰。
+- [ ] 标题、题注、表头或公式编号未孤悬在页末或栏末。避免超过两行正文高度的多余空白，末页和末栏尽量保留至少两行有效文字。
+- [ ] 表格居中，可读、可编辑且未越栏。表题与表、图题与图紧邻，顺序一致。作者表的字号、表间空行和列宽比例已核对。
+- [ ] 灰度下仍能辨认曲线和类别，图内标注约 7.5 pt。公式主体居中、编号同行右对齐。参考文献紧凑清晰，悬挂缩进一致。
 
-Record a concise check when the source lacks author details, affiliations, an English title/abstract, exact author-table proportions, publication permission, bibliographic fields, or a clear classification for a visual. Do not silently invent a value.
+## 三、保密检查
 
+- [ ] 对照原稿核对文字、上下标、数据、单位、图表、公式、书签和交叉引用，确认没有误改、遗漏或重复。仅对明确授权的车型名称使用 `某车型`。
+- [ ] 脚本只在单个 run 中替换完整字串，覆盖顶层段落、顶层表格单元格、常规页眉页脚段落，另处理标题、主题、关键词和备注四项核心属性。结构审计的车型扫描仅覆盖顶层段落，不能证明全稿已脱敏。
+- [ ] 另查跨 run 名称、嵌套表格、图题、图内文字、文本框、页眉页脚各版本、替代文字、文档元数据、嵌入对象标签及文件名。确认公司几何模型、仿真图、Pareto 数据、试验照片、作者单位、项目标识的发布许可。
+
+## 四、交付判断
+
+- **先修复再交付**。仍有审计错误、文字截断、重叠、断表、图像不可读、错误分栏、无待补标记的必需内容缺失、未消除的具体车型标识，或最后一次修改后有页面未检查，均不能判定为通过。修改后重新审计、渲染及逐页复核。
+- **请作者确认**。对缺失的姓名和单位、英文题名或摘要、作者表比例、文献字段、图表分类及发布许可，列出“页码或对象、待确认内容、需要的依据”。不编造信息，不把待确认项当作已获批准。
+- **渲染受限**。如无法使用 LibreOffice，按配套文档工具的降级说明处理，清楚标明“未完成逐页目检”。其他渲染故障需先排除。默认只交付成稿 DOCX，保留审计报告、映射、字体配置和预览图作为本地工作文件。

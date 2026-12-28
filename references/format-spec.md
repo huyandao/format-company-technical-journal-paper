@@ -1,135 +1,103 @@
-# Company Technical Journal format specification
+# 《技术学报》投稿排版规范
 
-## Contents
+以投稿方明确提供的要求为准。保留原稿内容和顺序，仅在排版需要时分节或移动图表。下面列出成稿应达到的效果，文中单独标出脚本默认值和人工复核项。段落索引见[角色映射](mapping-schema.md)，交稿前按[检查清单](qa-checklist.md)逐页确认。
 
-1. Interpretation rules
-2. Page and column geometry
-3. Chinese front matter
-4. English front matter
-5. Body and headings
-6. Tables, figures, and equations
-7. References and author information
-8. Confidentiality and unresolved source requirements
+## 1. 单位和字体
 
-## 1. Interpretation rules
+| Word 字号 | 二号 | 四号 | 五号 | 小五 | 六号 |
+|---|---:|---:|---:|---:|---:|
+| 磅值 | 22 pt | 14 pt | 10.5 pt | 9 pt | 7.5 pt |
 
-Apply the explicit company requirement over Word defaults. Preserve the manuscript's content and ordering unless layout requires a section break or object relocation. Chinese Word font-size names map to points as follows:
+段前、段后按该段字号折算，1 行取 1 倍字号。22 pt 标题段前 3 行即 66 pt，10.5 pt 作者段前后各半行即各 5.25 pt。段距与行距分开设置。
 
-| Chinese size | Points |
-|---|---:|
-| 二号 | 22 pt |
-| 四号 | 14 pt |
-| 五号 | 10.5 pt |
-| 小五 | 9 pt |
-| 六号 | 7.5 pt |
+中文按下表指定宋体、黑体或楷体。西文和英文标点使用 Times New Roman。渲染时优先使用对应的 SimSun、SimHei、KaiTi。缺字时可分别用 Songti SC、Heiti SC、Kaiti SC 辅助目检。字体替代仅用于预览，保留 DOCX 中要求的字体声明。
 
-Use these font substitutions only when the exact Windows font is unavailable during rendering:
+## 2. 页面和分栏
 
-- 宋体 → SimSun if installed; otherwise Songti SC for visual QA.
-- 黑体 → SimHei if installed; otherwise Heiti SC for visual QA.
-- 楷体 → KaiTi if installed; otherwise Kaiti SC for visual QA.
-- Latin text → Times New Roman. Do not silently substitute the declared DOCX font even if the renderer uses a fallback.
+| 项目 | 成稿要求 |
+|---|---|
+| 纸张 | A4 纵向，210 × 297 mm |
+| 页边距 | 上 25 mm，下 10 mm，左、右各 14.5 mm |
+| 页眉和页脚 | 页眉距纸张上边缘 15 mm，页脚距下边缘 15 mm |
+| 前置部分 | 从中文题名至英文关键词，单栏 |
+| 正文 | 英文关键词后空一行正文高度，连续分节转为双栏 |
+| 文档网格 | 支持时使用行和字符网格，行跨度约 337–338 twip |
+| 阅读效果 | 每栏每行约 22 个汉字，完整正文栏每页约 44 行。每页、每栏尽量至少保留两行有效文字，避免大面积空白 |
 
-One `行` of paragraph spacing is interpreted as one line at that paragraph's font size. For example, three lines before a 22 pt title is 66 pt; half a line around 10.5 pt author text is 5.25 pt.
+行数和字数按渲染后的整栏评估，勿靠强制换行或挤压字形凑数。脚本将行跨度设为 338 twip，等宽栏间距默认 567 twip（约 10 mm），以段后 210 twip（10.5 pt）留出转栏前的空行。栏间距是实现默认值，投稿要求未给定精确数值。分节后恰有两节时，脚本显式设置第二节连续起排。已有复杂分节或横向页面时须逐节核对。
 
-## 2. Page and column geometry
+## 3. 中文前置部分
 
-- Paper: A4 portrait, 210 × 297 mm.
-- Margins: top 25 mm, bottom 10 mm, left 14.5 mm, right 14.5 mm.
-- Header distance: 15 mm from top edge.
-- Footer distance: 15 mm from bottom edge.
-- Front matter through English keywords: one column.
-- Leave one blank body-sized line after the English keywords, then switch continuously to a two-column body.
-- Body target: approximately 22 Chinese characters per line in each column and 44 lines per page/column.
-- Use a line-and-character document grid where supported. With the specified vertical text area, use a line pitch of about 337–338 twips for 44 lines. Treat exact line/character counts as a rendered-layout target, not a reason to distort words or add manual line breaks.
-- Keep at least two useful text lines in each page/column when feasible. Avoid large blank areas.
+| 内容 | 字体及字号 | 对齐 | 段前 / 段后 | 行距与其他要求 |
+|---|---|---|---|---|
+| 题名 | 黑体加粗 22 pt | 居中 | 66 / 22 pt | 单倍，限 20 个汉字以内 |
+| 作者姓名 | 楷体 10.5 pt | 居中 | 5.25 / 5.25 pt | 单倍 |
+| 作者单位 | 楷体 7.5 pt | 居中 | 0 / 0 pt | 单倍 |
+| 摘要 | `摘要：` 黑体加粗，内容宋体，均 9 pt | 两端对齐 | 脚本取 0 / 0 pt | 1.25 倍，首行缩进 2 字符（18 pt） |
+| 关键词 | `关键词：` 黑体加粗，内容宋体，均 10.5 pt | 两端对齐 | 脚本取 0 / 0 pt | 1.25 倍，首行缩进 2 字符（21 pt） |
 
-## 3. Chinese front matter
+所有作者同属一个部门时，省略单位上标，仅写一次完整部门或科室名称。切勿编造编号或部门信息。
 
-| Role | Font | Size | Alignment | Spacing and line rule |
-|---|---|---:|---|---|
-| Chinese title | 黑体, bold | 22 pt | centered | ≤20 Chinese characters; 66 pt before, 22 pt after; single |
-| Chinese author names | 楷体 | 10.5 pt | centered | 5.25 pt before/after; single |
-| Chinese affiliations | 楷体 | 7.5 pt | centered | 0 pt before/after; single |
-| `摘要：` label | 黑体, bold | 9 pt | justified | 1.25 multiple |
-| Chinese abstract content | 宋体 | 9 pt | justified | first-line indent 2 characters; 1.25 multiple |
-| `关键词：` label | 黑体, bold | 10.5 pt | justified | first-line indent 2 characters; 1.25 multiple |
-| Chinese keyword content | 宋体 | 10.5 pt | justified | 1.25 multiple |
+摘要、关键词的标签与内容同段时，分为不同文字片段（run）设置字体。段落首行缩进作用于整行。含上下标、书签、超链接或域的段落应对照原稿检查。
 
-If all authors share one department, omit affiliation superscripts and give one full department/section name. Do not invent numbering or department details.
+## 4. 英文前置部分
 
-When a label and content share one paragraph, apply label and content fonts to separate runs. The paragraph's first-line indent applies to the whole line.
+全部使用 Times New Roman。英文标点后按语法需要保留一个空格。
 
-## 4. English front matter
+| 内容 | 字号与字形 | 对齐 | 段前 / 段后 | 行距与其他要求 |
+|---|---|---|---|---|
+| 英文题名 | 14 pt | 居中 | 42 / 14 pt | 单倍，采用句首大写形式（sentence case） |
+| 作者姓名 | 10.5 pt，加粗 | 居中 | 5.25 / 5.25 pt | 单倍 |
+| 作者单位 | 7.5 pt，斜体 | 居中 | 0 / 0 pt | 单倍 |
+| 摘要 | 10.5 pt，仅 `Abstract:` 加粗 | 两端对齐 | 脚本取 0 / 0 pt | 1.25 倍 |
+| 关键词 | 10.5 pt，仅 `Key words:` 加粗 | 两端对齐 | 0 / 0 pt | 1.25 倍，首词首字母大写 |
 
-Use Times New Roman for every English run and English punctuation. Insert one space after English punctuation where grammar requires it.
+人工核对大小写与标点空格，保留缩写、专名、化学式和约定技术符号的正确写法。英文关键词后的转栏留白按第 2 节处理。
 
-| Role | Font | Size | Alignment | Spacing and line rule |
-|---|---|---:|---|---|
-| English title | Times New Roman | 14 pt | centered | sentence-style capitalization; 42 pt before, 14 pt after; single |
-| Author Name | Times New Roman, bold | 10.5 pt | centered | 5.25 pt before/after; single |
-| Author department | Times New Roman, italic | 7.5 pt | centered | 0 pt before/after; single |
-| `Abstract:` label | Times New Roman, bold | 10.5 pt | justified | 1.25 multiple |
-| English abstract content | Times New Roman | 10.5 pt | justified | 1.25 multiple |
-| `Key words:` label | Times New Roman, bold | 10.5 pt | justified | 1.25 multiple |
-| English keyword content | Times New Roman | 10.5 pt | justified | 0 pt before/after; 1.25 multiple; initial word capitalized |
+## 5. 正文、标题和列项
 
-Do not mechanically lowercase acronyms, proper nouns, chemical formulas, or established technical symbols when normalizing the English title.
+下列段落均采用单倍行距。开启孤行控制，三级标题均与下段同页。根据渲染结果决定是否手动分页或分栏。
 
-## 5. Body and headings
+| 角色 | 字体及字号 | 段前 / 段后 | 要求 |
+|---|---|---|---|
+| 一级标题 | 宋体 14 pt，常规 | 各 0.5 行（7 pt） | `0 前言` 归入一级标题 |
+| 二级标题 | 黑体 10.5 pt，加粗 | 各 0.2 行（2.1 pt） | 按内容和编号识别层级 |
+| 三级标题 | 宋体 10.5 pt，常规 | 各 0 pt | 与下段同页 |
+| 正文 | 宋体 10.5 pt | 各 0 pt | 两端对齐，首行缩进 2 字符（21 pt），列项、题注、公式等另行处理 |
+| 列项 | 宋体 10.5 pt | 各 0 pt | 一级用 `1)`，下一级用 `a)`。脚本取消正文首行缩进，不生成编号 |
 
-- Front matter is single-column; body is two-column.
-- `0 前言` is a level-1 heading, not an unnumbered decorative title.
-- Level 1: 14 pt 宋体, regular, 0.5 line before/after, single, keep with next.
-- Level 2: 10.5 pt 黑体, bold, 0.2 line before/after, single, keep with next.
-- Level 3: 10.5 pt 宋体, regular, 0 pt before/after, single, keep with next.
-- Body: 10.5 pt 宋体, justified, 0 pt before/after, single, first-line indent 2 Chinese characters unless the paragraph is a list, caption, equation, or other exception.
-- First-level in-text points: Arabic digit plus closing parenthesis, e.g. `1)`.
-- Nested points: lowercase Latin letter plus closing parenthesis, e.g. `a)`.
-- Use real Word numbering when changing list structure. Do not insert fake bullet glyphs.
-- Enable widow/orphan control and keep headings with following text. Visual QA decides whether a manual page/column break is needed.
+调整列表结构时使用 Word 原生编号，避免用装饰字符模拟项目符号。
 
-## 6. Tables, figures, and equations
+## 6. 表格、插图与公式
 
-### Tables
+单栏内图、表宽度不超过 **77 mm**，通栏不超过 **160 mm**，且均不得超出所在栏。缩小后影响辨读时，将完整对象和对应题注放在连续的单栏节内，随后恢复双栏。映射中的 `full` 只控制宽度，通栏分节需单独处理。
 
-- Table text: 7.5 pt; Chinese in 宋体, Latin in Times New Roman.
-- Center the table with zero paragraph/table indent.
-- Keep within the available column width. If meaning would suffer, place the complete table in a full-width one-column section, maximum 160 mm.
-- Prefer editable three-line tables: top rule, header-bottom rule, bottom rule; no vertical rules or internal body grid unless meaning requires one.
-- Repeat header rows across pages. Let rows expand; never use fixed heights that clip content.
-- Table title: 9 pt 宋体, 0.5 line before, single, keep with table. Number sequentially as `表1`, `表2`, ...
-- Never substitute a screenshot for an editable table.
+### 表格
 
-### Figures
+- 保留 Word 原生可编辑表格，禁止用截图代替数据表。表格居中，表格和段落缩进为零。表内中文宋体，西文 Times New Roman，均 7.5 pt。
+- 优先用三线表，保留顶线、表头下横线和底线。除非表达数据关系所必需，去掉竖线和表体网格线。
+- 跨页重复表头，行高允许随内容增长，避免固定行高截字。脚本默认重复首行，多行表头和合并单元格须复核。
+- 表题按 `表1`、`表2` 依次编号，宋体 9 pt，单倍行距，段前 0.5 行（4.5 pt），与表格同页。
 
-- Center figures with no paragraph indent.
-- Half-column maximum width: 77 mm.
-- Full-width maximum width: 160 mm.
-- Figure lettering target: 7.5 pt and legible in the rendered output.
-- Encode categories by markers, line styles, labels, or patterns as well as color so grayscale printing remains clear.
-- Set the paragraph immediately above a figure to 0.5 line after when it is ordinary body text.
-- Figure caption: 9 pt 宋体, centered, single, 0.5 line after, keep with the figure where practical. Number sequentially as `图1`, `图2`, ...
+### 插图
 
-### Equations
+- 插图居中，无段落缩进。图前一段若为普通正文，段后留 0.5 行（5.25 pt）。脚本会修改紧邻的上一顶层文字段，若该段为标题或题注，须复核段距。
+- 图内文字目标字号为 7.5 pt，以成稿比例清晰可读为准。除颜色外还要用点型、线型、标注或填充纹理区分类别，保证灰度打印可辨。
+- 图题按 `图1`、`图2` 依次编号，宋体 9 pt，居中，单倍行距，段后 0.5 行（4.5 pt），尽量与图同页同栏。
 
-- Equation body centered; equation number right-aligned on the same line.
-- Use 10.5 pt for surrounding equation text and number.
-- Prefer tab stops or native equation layout. Avoid rasterizing equations.
+### 公式
 
-## 7. References and author information
+公式主体居中，编号在同一行靠右，周边文字和编号用 10.5 pt。优先使用制表位或原生公式布局，避免转成位图。脚本只设置公式段落的居中和普通文字格式，编号位置及公式对象需逐一检查。
 
-- Reference heading `参考文献`: 10.5 pt 黑体, bold, centered, 1 line before/after, single.
-- Reference entries: 7.5 pt 宋体, single, 0 pt before/after, hanging indent 6 mm.
-- Put two spaces between the reference number and entry text, e.g. `[1]  Author...`.
-- Do not invent, complete, or "correct" bibliographic fields without a source. Preserve unresolved DOI, page, year, or author issues as checks.
-- If an author-information table is present, use 9 pt for names and 7.5 pt for personal information; 0 pt before/after and single spacing. Keep one blank line between author tables.
-- The supplied rule refers to column proportions from an unavailable example table. Preserve supplied proportions or ask for the example; do not invent ratios.
+## 7. 参考文献和作者信息
 
-## 8. Confidentiality and unresolved source requirements
+- `参考文献` 标题用黑体 10.5 pt、加粗、居中、单倍行距，段前后各 1 行（10.5 pt）。
+- 条目用宋体 7.5 pt、单倍行距，段前后各 0 pt，悬挂缩进 6 mm。编号后空两个半角空格，如 `[1]  Author...`。作者、年份、页码、DOI 等缺失或存疑时列为待核项，无来源不补写、不擅改。
+- 作者信息表中姓名用 9 pt，个人信息用 7.5 pt，段前后各 0 pt、单倍行距。多张作者信息表之间空一行。脚本按首行为姓名处理，其他结构需据实调整。
+- 原要求引用的作者信息表示例未随附。沿用来稿已有列宽比例，或请作者提供样表，不猜测比例。
 
-- The manuscript must not expose a vehicle model. Replace an identified model with `某车型` after user authorization.
-- Check text, headers, footers, drawings, alternative text, metadata, filenames, and embedded object labels.
-- Confirm permission to publish company geometry, simulation images, Pareto data, test photos, author affiliations, and project identifiers.
-- The source requirements do not state a precise gutter width, header/footer content, author-table proportions, or bibliographic style beyond typography. Preserve a supplied example/template or record these as author checks.
+## 8. 保密和待确认事项
 
+- 稿件不得暴露具体车型。仅在用户授权后，把指定名称替换为 `某车型`。检查正文、题注、图内文字、页眉页脚、替代文字、文档属性、文件名和嵌入对象标签。
+- 确认公司几何模型、仿真图、Pareto 数据、试验照片、作者单位和项目标识的公开许可。
+- 精确栏间距、页眉页脚内容、作者表列宽比例及排版之外的文献著录格式，以提供的样稿或模板为准。缺少依据时逐项列出，交作者或编辑确认。
